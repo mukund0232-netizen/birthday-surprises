@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Birthday Surprise</title>
+
+  <style>
+    * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .card {
+      background: white;
+      width: 90%;
+      max-width: 420px;
+      padding: 25px;
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+      position: relative;
+    }
+
+    .hidden { display: none; }
+
+    h1, h2 {
+      margin-top: 0;
+      font-weight: 800; /* BOLD */
+    }
+
+    .hearts {
+      font-size: 18px;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    .countdown {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 15px;
+      background: #ff5e78;
+      color: white;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover { background: #ff3f60; }
+
+    img {
+      width: 100%;
+      border-radius: 15px;
+      margin-top: 15px;
+    }
+
+    /* BIG HEART POP */
+    .pop-heart {
+      position: absolute;
+      font-size: 46px;
+      animation: pop 1.2s ease-out forwards;
+      pointer-events: none;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0); opacity: 0; }
+      30% { transform: scale(1.8); opacity: 1; }
+      60% { transform: scale(1.3); opacity: 1; }
+      100% { transform: scale(0.6) translateY(-70px); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- START SCREEN -->
+  <div class="card" id="start">
+    <h1>💌 Little Surprise 💌</h1>
+    <div class="countdown" id="countdown">Loading countdown...</div>
+    <p style="font-weight:700">5 simple questions. Har sahi jawab par ek ❤️</p>
+    <div class="hearts">❤️ 0 / 5</div>
+    <button onclick="startQuiz()">Start</button>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div class="card hidden" id="quiz">
+    <div class="hearts" id="heartCounter">❤️ 0 / 5</div>
+    <h2 id="questionText"></h2>
+    <div id="options"></div>
+  </div>
+
+  <!-- END SCREEN -->
+  <div class="card hidden" id="end">
+    <h1 style="font-weight:900">🎉 HAPPY BIRTHDAY 🎉</h1>
+    <p style="font-weight:800">Wishing you LOTS of love and happiness 💖</p>
+    <img src="photo.jpg" alt="Birthday Photo" />
+    <p style="font-family: 'Courier New', cursive; font-size:15px; font-weight:700; margin-top:12px;">
+      The day we meet will be ur ultimate gift, and we will meet soon cutuuuu
+    </p>
+  </div>
+
+  <script>
+    /* 🔧 BIRTHDAY DATE FIXED */
+    const birthdayDate = new Date('2026-02-07T00:00:00');
+    function updateCountdown() {
+      const now = new Date();
+      const diff = birthdayDate - now;
+
+      if (diff <= 0) {
+        document.getElementById('countdown').innerText = '🎂 It\'s finally the day!';
+        return;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((diff / (1000 * 60)) % 60);
+      const seconds = Math.floor((diff / 1000) % 60);
+
+      document.getElementById('countdown').innerText =
+        `⏳ ${days}d ${hours}h ${minutes}m ${seconds}s left`;
+    }
+
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+
+    const questions = [
+      { q: 'Favourite food?', options: ['Pasta', 'Pizza', 'Dhokla', 'Chole Bhature'], answer: 'Pasta' },
+      { q: 'Favourite car?', options: ['Red Maruti Alto', 'Black Lamborghini', 'Blue Thar', 'Pink BMW'], answer: 'Black Lamborghini' },
+      { q: 'Favourite singer duo?', options: ['Asha Bhosle & Rafi Sahab', 'Kumar Sanu & Alka Yagnik', 'Arijit Singh & Shreya Ghoshal', 'Mukund & Anjali'], answer: 'Asha Bhosle & Rafi Sahab' },
+      { q: 'Favourite sweet?', options: ['Puchku', 'Besan Ladoo', 'Rasmalai', 'Gulab Jamun'], answer: 'Puchku' },
+      { q: 'Favourite colour?', options: ['Red', 'Blue', 'Black', 'Yellow'], answer: 'Blue' }
+    ];
+
+    let currentQuestion = 0;
+    let hearts = 0;
+
+    function startQuiz() {
+      document.getElementById('start').classList.add('hidden');
+      document.getElementById('quiz').classList.remove('hidden');
+      document.getElementById('heartCounter').innerText = '❤️ ' + hearts + ' / 5';
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      const q = questions[currentQuestion];
+      document.getElementById('questionText').innerText = q.q;
+      const optionsDiv = document.getElementById('options');
+      optionsDiv.innerHTML = '';
+
+      q.options.forEach(option => {
+        const btn = document.createElement('button');
+        btn.innerText = option;
+        btn.onclick = () => checkAnswer(option);
+        optionsDiv.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(selected) {
+      if (selected === questions[currentQuestion].answer) {
+        hearts++;
+        document.getElementById('heartCounter').innerText = '❤️ ' + hearts + ' / 5';
+        popHeart();
+      }
+
+      currentQuestion++;
+      if (currentQuestion < questions.length) loadQuestion();
+      else {
+        document.getElementById('quiz').classList.add('hidden');
+        document.getElementById('end').classList.remove('hidden');
+      }
+    }
+
+    function popHeart() {
+      const heart = document.createElement('div');
+      heart.className = 'pop-heart';
+      heart.innerText = '❤️';
+      heart.style.left = Math.random() * 60 + 20 + '%';
+      heart.style.top = '45%';
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 1200);
+    }
+  </script>
+
+</body>
+</html>
